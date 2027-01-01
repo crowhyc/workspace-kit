@@ -8,7 +8,7 @@
 
 ![换谁来，都接着干](assets/poster.webp)
 
-**[下载工具包 ZIP](https://github.com/crowhyc/workspace-kit/archive/refs/heads/main.zip)** · [让 AI 带我建](#ask-ai) · [命令行](#cli) · [给 AI 的操作说明](#agent)
+**[下载工具包 ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.2.0/workspace-kit-v0.2.0.zip)** · [让 AI 带我建](#ask-ai) · [命令行](#cli) · [给 AI 的操作说明](#agent)
 
 ## 建立自己的空间
 
