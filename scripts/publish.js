@@ -4,7 +4,7 @@ const path=require('node:path'),fs=require('node:fs'),os=require('node:os');
 const {execFileSync}=require('node:child_process');
 const root=path.join(__dirname,'..');
 const files=[
-  '.gitignore','.gitattributes','README.md','package.json','cli.js','index.html',
+  '.gitignore','.gitattributes','README.md','LICENSE','package.json','cli.js','index.html',
   'lib/core.js','lib/disk.js','lib/archive.js','web/app.js','web/template.html',
   'scripts/build.js','scripts/publish.js','test/workspace.test.js',
   'lib/README.md','scripts/README.md','test/README.md','web/README.md'
