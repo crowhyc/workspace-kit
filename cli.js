@@ -24,9 +24,9 @@ function show(a){
   if(a.lost.length)log('已登记文件找不到，请查找原件或备份。');
 }
 function help(){
-  log(`Workspace Kit 0.1.0    个人 AI 工作空间
+  log(`Workspace Kit ${require('./package.json').version}    个人 AI 工作空间
   workspace-kit                       启动三问向导，默认写入 ./my-workspace
-  workspace-kit init [目录]           在空目录创建，支持 --scene weekly|meeting|product|custom
+  workspace-kit init [目录]           在空目录创建，支持 --scene general|weekly|meeting|product|custom
                                       --role 角色 --task 任务 --source 依据 --style 写法
                                       --preview 只预览，--yes 明确按给定设置执行
   workspace-kit demo [目录]           生成含虚构资料的会议练习，默认 ./workspace-demo
@@ -45,7 +45,7 @@ async function main(){
   for(const q of ['restore','include','accept'])types[q]={type:'string',multiple:true};
   const {values:o,positionals:pos}=parseArgs({args,options:types,allowPositionals:true});
   if(o.help||pos[0]==='help')return help();
-  if(o.version)return log('0.1.0');
+  if(o.version)return log(require('./package.json').version);
   const [op='init',arg]=pos;
   k.assert(['init','demo','doctor','prompt','govern'].includes(op) && pos.length<=2,'请运行 workspace-kit --help 查看用法。');
   const fields=Object.fromEntries(['role','task','source','style'].filter(k=>k in o).map(k=>[k,o[k]]));
@@ -57,14 +57,16 @@ async function main(){
     const demo=op==='demo',guided=!o.yes&&!o.preview&&!demo;
     let scene=demo?'meeting':o.scene;
     if(!scene&&guided){
-      log('先选一件你接下来会做的事。');
-      const ans=await ask('1 项目周报　2 会议跟进　3 需求评审　4 自定义 [1]');
-      scene=Object.keys(k.scenes)[Number(ans||1)-1];k.assert(scene,'请输入 1 到 4。');
+      log('回车建立通用空间，也可以选择一份场景模板。');
+      const options=Object.keys(k.scenes);
+      const ans=await ask(options.map((id,i)=>i+' '+k.scenes[id].label).join('　')+' [0]');
+      scene=ans===''?k.DEFAULT_SCENE:options.find((id,i)=>String(i)===ans);
+      k.assert(scene,'请输入上面列出的数字。');
     }
-    scene=scene||'weekly';
-    const preset=k.scenes[scene];k.assert(preset,'未知场景，请查看 --help。');
+    scene=scene||k.DEFAULT_SCENE;
+    const preset=k.scenes[scene];k.assert(Object.hasOwn(k.scenes,scene),'未知场景，请查看 --help。');
     if(guided){
-      if(!o.task)fields.task=(await ask('这次要给谁交付什么？ ['+preset.task+']'))||preset.task;
+      if(!o.task)fields.task=(await ask((scene===k.DEFAULT_SCENE?'这里长期管理什么工作？':'这次要给谁交付什么？')+' ['+preset.task+']'))||preset.task;
       if(!o.source)fields.source=(await ask('哪份材料能定论？ ['+preset.source+']'))||preset.source;
     }
     const p=k.profile(scene,fields), files=await k.generate(p);
