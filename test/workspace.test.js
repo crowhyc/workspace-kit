@@ -24,6 +24,8 @@ for (const id of Object.keys(k.scenes)) test('scenario '+id,async t=>{
   assert.equal(a.mode,'managed');
   assert.ok(Object.keys(k.labels).every(key=>!a[key].length));
   assert.equal(Object.keys(files).length,24);
+  assert.doesNotMatch(Object.values(files).join('\n'),/练习纪要|演练|课堂|培训|下周开展内部试用/);
+  assert.deepEqual(Object.keys(files).filter(n=>n.startsWith('content/assets/')),['content/assets/INDEX.md']);
   assert.equal(Object.keys(files).filter(n=>n.endsWith('INDEX.md')).length,7);
   for(const n of Object.values(JSON.parse(files['skills/registry.json'])))assert.ok(n in files);
   assert.ok(txt(r,'第一次使用.md').includes(p.task));
@@ -115,7 +117,10 @@ test('offline page event wiring: change scenes, export first task and inspect fi
   const $=document.getElementById;
   const context={Blob,crypto:require('node:crypto').webcrypto,TextEncoder,document,navigator:{clipboard:{async writeText(x){clipboard=x;}}},setTimeout(){},clearTimeout(){},URL:{createObjectURL(b){blob=b;return 'blob:local';},revokeObjectURL(){}}};
   vm.runInNewContext(script,context);
-  $('choices').children[1].onclick();$('task').value='给团队整理会后的行动';$('task').oninput();await $('copy').onclick();
+  assert.equal($('choices').children[0].dataset.id,'general');
+  await $('download').onclick();assert.equal(downloaded,'my-workspace-general.zip');
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),Buffer.from(await pack(await k.generate(k.profile('general'))).arrayBuffer()));
+  $('choices').children.find(b=>b.dataset.id==='meeting').onclick();$('task').value='给团队整理会后的行动';$('task').oninput();await $('copy').onclick();
   assert.match(clipboard,/给团队整理会后的行动/);
   await $('download').onclick();
   assert.equal(downloaded,'my-workspace-meeting.zip');
@@ -124,4 +129,28 @@ test('offline page event wiring: change scenes, export first task and inspect fi
   $('auditTab').onclick();assert.equal($('make').hidden,true);
   await $('folder').onchange({target:{files:Object.entries(files).map(([n,v])=>({name:path.basename(n),size:Buffer.byteLength(v),webkitRelativePath:'root/'+n,arrayBuffer:async()=>Buffer.from(v),text:async()=>v}))}});
   assert.match($('auditoutput').textContent,/缺少标准文件　0/);assert.match($('auditoutput').textContent,/规则或索引有差异　0/);
+});
+test('both guided and unattended init default to the general workspace', t=>{
+  for(const options of [[],['--yes']]){
+    const r=temp(t);
+    const res=run(['init',r,...options],'\n\n\ny\n');
+    assert.equal(res.status,0,res.stderr);
+    const p=JSON.parse(txt(r,k.PROFILE));
+    assert.deepEqual(p,k.profile('general'));
+    assert.doesNotMatch(txt(r,'第一次使用.md'),/演练|会议跟进|周报|需求评审/);
+    assert.equal(JSON.parse(run(['doctor',r,'--json']).stdout).mode,'managed');
+  }
+});
+test('previous baselines can still be managed without silently upgrading templates',async t=>{
+  const r=temp(t),p=k.profile('meeting'),files=await k.generate(p);
+  const schema='workspace-kit/1',tracked=k.decode(files[k.BASE]).tracked;
+  Object.assign(files,k.system(p,tracked,schema));
+  files[k.BASE]=k.baseline(p,tracked,schema);
+  const a=(await disk.create(r,files)).report;
+  assert.equal(a.mode,'managed');assert.deepEqual(a.conflict,[]);
+  const action={values:{style:'行动优先'}};
+  const plan=await disk.plan(r,action);
+  const result=await disk.apply(r,action,plan.key);
+  assert.deepEqual(result.report.conflict,[]);
+  assert.equal(JSON.parse(txt(r,k.BASE)).schema,schema);
 });
