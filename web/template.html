@@ -30,6 +30,7 @@ label,legend{display:block;font-weight:650;font-size:16px;line-height:1.5}
 legend{padding:0}fieldset{padding:0;border:0;margin:0;min-width:0}
 span.no{display:inline-block;min-width:30px;color:var(--accent);font-weight:750;font-size:14px;font-variant-numeric:tabular-nums}
 .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.choices button:first-child{grid-column:1/-1}
 .choices button{padding:10px 2px;white-space:nowrap;font-size:14px}
 .choices [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#eff4ff;box-shadow:0 0 0 1px var(--accent) inset}
 section.edit{margin-top:22px}
@@ -67,13 +68,13 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);f
 <nav aria-label="操作"><button id="makeTab" aria-pressed="true">创建空间</button><button id="auditTab" aria-pressed="false">检查已有空间</button></nav>
 </div></header>
 <main><div id="make">
-<h1>从你手上的一件事开始</h1>
-<p class="lead">写下想交付的成果。工具会准备好工作目录、任务底稿和一段可以直接发给 AI 的话。</p>
+<h1>建立你的个人 AI 工作空间</h1>
+<p class="lead">用通用空间开始，也可以选择场景模板。每个空间都包含工作规则、材料索引、成果目录、进度记录和检查基线。</p>
 <div class="layout">
 <div class="panel">
-<fieldset><legend><span class="no">01</span>你打算先做什么？</legend><div id="choices" class="choices"></div></fieldset>
-<section class="edit"><label for="task"><span class="no">02</span>这次要给谁交付什么？</label>
-<textarea id="task" rows="2" maxlength="400" placeholder="例如，给客户准备下一次需求澄清会的问题清单"></textarea></section>
+<fieldset><legend><span class="no">01</span>选择起点</legend><div id="choices" class="choices"></div></fieldset>
+<section class="edit"><label for="task"><span class="no">02</span><span id="taskLabel">这里长期管理什么工作？</span></label>
+<textarea id="task" rows="2" maxlength="400" placeholder="例如，管理我的产品需求、项目进度和决策记录"></textarea></section>
 <section class="edit"><label for="source"><span class="no">03</span>材料有不同说法时，以什么为准？</label>
 <textarea id="source" rows="2" maxlength="400"></textarea></section>
 <details><summary>按需调整角色与写法</summary><label for="role">我的角色</label><input type="text" id="role" maxlength="60"><label for="style">我希望 AI 怎么写</label><textarea rows="2" id="style" maxlength="400"></textarea></details>
@@ -81,7 +82,7 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);f
 <p class="note">只在当前页面处理。不会上传材料，也不会直接修改本机目录。</p>
 </div>
 <div>
-<div class="preview"><div class="flex"><span class="eyebrow">首次任务预览</span><button id="copy" class="copy">复制提示词</button></div>
+<div class="preview"><div class="flex"><span class="eyebrow">工作空间预览</span><button id="copy" class="copy">复制提示词</button></div>
 <div class="sheet"><div class="tag">第一次使用.md</div><h2 id="title"></h2><div id="prompt"></div></div>
 <details><summary id="filecount">查看将生成的文件</summary><div id="files"></div></details></div>
 <div class="guide"><h2>下载后怎么用？</h2><ol><li>解压到新位置，打开 my-workspace 文件夹。</li><li>把获准使用的材料放进 content/assets/。</li><li>让能读文件的 AI 打开此目录，发出上面的提示词，并告诉它材料路径。</li></ol></div>
@@ -91,8 +92,8 @@ footer{padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);f
 <p>仅选择你有权检查的工作目录。浏览器可能显示“上传文件夹”的确认，本页仅读取你选择的文件，在本地比对，不发送到网络。</p>
 <input type="file" id="folder" webkitdirectory multiple aria-label="选择要检查的工作空间">
 <div id="auditoutput" aria-live="polite">还没有选择目录。</div>
-<p>检查只覆盖浏览器提供的文件。要应用修改，请在终端运行 workspace-kit govern 目录，查看预览并确认。使用旧版课堂空间时请保留原有维护工具。</p></div></div>
-</main><footer class="flex"><span>Workspace Kit　0.1.0</span><span>本地运行　/　无需账号　/　无外部请求</span></footer>
+<p>检查只覆盖浏览器提供的文件。要应用修改，请在终端运行 workspace-kit govern 目录，查看预览并确认。没有可识别基线的目录只会列出文件。</p></div></div>
+</main><footer class="flex"><span>Workspace Kit　0.2.0</span><span>本地运行　/　无需账号　/　无外部请求</span></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 /* CORE */

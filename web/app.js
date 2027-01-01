@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const k=WorkspaceKit,$=id=>document.getElementById(id);
-  let active='weekly',timer,rev=0,serial=0;
+  let active=k.DEFAULT_SCENE,timer,rev=0,serial=0;
   const drafts=Object.create(null);
   function message(s,error=false){
     clearTimeout(timer);$('toast').className=error?'error':'';
@@ -26,6 +26,7 @@
   }
   function select(id){
     active=id;
+    $('taskLabel').textContent=id===k.DEFAULT_SCENE?'这里长期管理什么工作？':'这次要给谁交付什么？';
     for(const key of fields) $(key).value=(drafts[id]||k.scenes[id])[key];
     for(const b of $('choices').children)b.setAttribute('aria-pressed',String(b.dataset.id===id));
     preview();
