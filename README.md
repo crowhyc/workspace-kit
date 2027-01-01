@@ -6,7 +6,7 @@
 
 不绑任何 AI：ChatGPT、Codex、Claude Code、Cursor 打开同一目录都能接手。本地离线，资料不上传；所有变更先预览，你确认才写入。
 
-![换谁来，都接着干](assets/poster.webp)
+![换个 AI，不用从头再来](assets/poster.png)
 
 **[下载工具包 ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.2.0/workspace-kit-v0.2.0.zip)** · [让 AI 带我建](#ask-ai) · [命令行](#cli) · [给 AI 的操作说明](#agent)
 
