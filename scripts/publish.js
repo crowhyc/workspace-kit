@@ -24,7 +24,7 @@ function stage(dir){
   command(dir,process.execPath,['--test','test/workspace.test.js']);
   const git=(...args)=>command(dir,'git',args);
   git('init','-q','-b','main');git('add','--',...files);
-  git('-c','user.name=Workspace Kit','-c','user.email=workspace-kit@example.invalid','-c','commit.gpgSign=false','commit','-q','-m','Workspace Kit 0.1.0');
+  git('-c','user.name=Workspace Kit','-c','user.email=workspace-kit@example.invalid','-c','commit.gpgSign=false','commit','-q','-m','Workspace Kit '+require('../package.json').version);
   const tracked=git('ls-files').split('\n').sort();
   if(JSON.stringify(tracked)!==JSON.stringify([...files].sort()))throw Error('发布清单不匹配');
   console.log('完成隔离测试。发布清单\n'+tracked.join('\n'));
