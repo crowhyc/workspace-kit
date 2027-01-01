@@ -1,0 +1,61 @@
+# Workspace Kit · Personal AI Workspace
+
+**Switch AI, don't start over.**
+
+Keep your rules, materials, and progress in one local folder. Change the conversation or change the AI — whoever opens the folder can see what was decided last time and what is still open.
+
+Not tied to any AI: ChatGPT, Codex, Claude Code, and Cursor can all open the same directory and take over. Local and offline; your files are not uploaded. Every change is previewed first and written only after you confirm.
+
+![Switch AI, don't start over](assets/poster.png)
+
+**[Download the toolkit ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.2.0/workspace-kit-v0.2.0.zip)**
+
+## Create your workspace
+
+1. **Open the tool.** Unzip the toolkit and double-click `index.html`. The offline wizard needs no install, calls no model, and uploads nothing. (Wizard UI is currently in Chinese; the CLI below works in any language.)
+2. **Pick a purpose.** When in doubt, keep the general workspace.
+3. **Review the preview.** Confirm the task, criteria, and writing style, then download your workspace ZIP.
+4. **Open your workspace.** Unzip it somewhere empty, outside the toolkit folder. Start from `my-workspace/第一次使用.md` (getting-started guide). From then on, open this folder to work.
+
+Or use the CLI (Node.js 18+, no dependencies):
+
+```
+node cli.js init ../my-workspace --preview
+node cli.js init ../my-workspace --yes
+node cli.js doctor ../my-workspace
+node cli.js govern ../my-workspace
+```
+
+## What you get
+
+- A work brief for the AI and a draft outline to fill in.
+- Seven category indexes: originals, knowledge, communications, drafts, finals, progress, tools.
+- A progress record (`memory/snapshot.md`) for the next conversation to pick up.
+- A baseline for change governance: `doctor` checks differences read-only; `govern` previews, you confirm, then it writes — with backup.
+
+First creation generates 24 files with none of your business data prefilled.
+
+## The 10-minute test
+
+1. Put a short record you are allowed to use into `content/assets/`.
+2. Ask a file-reading AI to open the workspace from `AGENTS.md`, separate what is decided / undecided / next step with sources, and show you the progress text before writing.
+3. Confirm, save the progress to `memory/snapshot.md`.
+4. Open a blank conversation (or a different AI), point it at the same folder, and ask: what was decided, what is still open, who does what next? It should answer from the files, with paths.
+
+## FAQ
+
+**How is this different from OpenClaw or Hermes?** They are AI assistants that do the work. Workspace Kit is not an assistant: it runs no model and executes nothing. It is your desk and filing cabinet — rules, materials, and progress in your own local directory. They solve who does the work; this solves where the work lives, under what rules, and how the next AI takes over. They can be used together.
+
+**How is this different from a folder with an AGENTS.md?** That is the starting point. This adds categorized archiving, a progress handover format, and change governance (diff check, preview, confirm-before-write, backup), plus a wizard that builds it in one go.
+
+**Are my files uploaded?** No. The wizard and CLI run locally, call no model, and upload nothing. What you later hand to which AI is your decision.
+
+**Can a chat-only AI take over?** AIs that can read local files can open the workspace directly. Chat-only products need you to paste the necessary redacted excerpts — that is manual handover, and the Chinese README walks through it.
+
+## Privacy and scope
+
+Share the repo link or the wizard; keep your personal workspace, originals, and backups on your machine. Designed for a single user with a trusted directory. Whether an AI auto-reads the entry file depends on the AI you use.
+
+## License
+
+MIT.
