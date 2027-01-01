@@ -2,98 +2,138 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<!--
+MIT License
+
+Copyright (c) 2027 workspace-kit contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Workspace Kit · 创建我的工作空间</title>
+<title>Workspace Kit · 建立个人 AI 工作空间</title>
 <style>
-*{box-sizing:border-box} [hidden]{display:none!important}
-:root{--ink:#142946;--muted:#526781;--accent:#174fc2;--line:#d8e1ef;--paper:#f3f6fb;--teal:#0a7467}
-body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--ink:#172c34;--muted:#4b626b;--green:#076756;--mint:#eaf7f1;--line:#d4e1df;--paper:#f5f8f6}
+body{margin:0;background:var(--paper);font:15px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+.bar,main,footer{width:min(1110px,92%);margin:auto}
 header{background:white;border-bottom:1px solid var(--line)}
-.bar,main,footer{max-width:1120px;margin:auto;width:91%}
-.bar,.brand,nav,.flex{display:flex;align-items:center}
-.bar{min-height:76px;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.brand{font-size:21px;font-weight:750;letter-spacing:-.6px;gap:12px}
-.logo{width:34px;height:34px;fill:var(--accent)}
-nav{gap:20px}nav button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;padding:23px 3px 19px;font-weight:550;color:var(--muted)}
-nav button[aria-pressed=true]{border-bottom-color:var(--accent);color:var(--accent)}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:#fff;border:1px solid var(--line);padding:10px 18px;font-weight:600;border-radius:9px;transition:background .12s,border-color .12s}
-button:hover{background:#f0f4fe;border-color:#95add8}
-:focus-visible{outline:3px solid #759cf3;outline-offset:3px}button:disabled{opacity:.5;cursor:wait}
-main{padding:36px 0 24px}h1,h2,p,h3{margin:0}
-h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.025em;line-height:1.35}h2{font-size:20px}
-.lead{margin:9px 0 26px;color:var(--muted);font-size:16px}
-.layout{display:grid;grid-template-columns:1.18fr 1fr;align-items:start;gap:28px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:28px 30px;box-shadow:0 6px 20px #1a395607}
-label,legend{display:block;font-weight:650;font-size:16px;line-height:1.5}
-legend{padding:0}fieldset{padding:0;border:0;margin:0;min-width:0}
-span.no{display:inline-block;min-width:30px;color:var(--accent);font-weight:750;font-size:14px;font-variant-numeric:tabular-nums}
-.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
-.choices button:first-child{grid-column:1/-1}
-.choices button{padding:10px 2px;white-space:nowrap;font-size:14px}
-.choices [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#eff4ff;box-shadow:0 0 0 1px var(--accent) inset}
-section.edit{margin-top:22px}
-input[type=text],textarea{display:block;width:100%;border-radius:8px;background:#fcfdff;border:1px solid #c9d6e8;padding:10px 13px;resize:vertical;line-height:1.55;margin:9px 0 0}
-textarea{min-height:74px}
-summary{color:var(--muted);cursor:pointer;font-size:14px;font-weight:550}
-details{margin-top:18px}details label{font-size:14px;margin:12px 0 0}
-.primary{background:var(--accent);color:white;border-color:var(--accent);padding:13px 19px}
-.primary:hover{background:#103d9b;border-color:#103d9b}
-#download{margin-top:22px;width:100%;font-size:16px}
-.note{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
-.preview{background:#e6edf9;padding:19px 22px 22px;border-radius:17px;border:1px solid #dbe5f6}
-.flex{justify-content:space-between;gap:12px}.eyebrow{font-weight:700;font-size:13px;color:var(--accent);letter-spacing:.04em}
-.copy{border:none;color:var(--accent);padding:6px 12px;font-size:14px}
-.sheet{margin-top:14px;padding:23px;background:white;border-radius:4px 13px 13px 4px;border-left:4px solid #86a9ee;box-shadow:0 4px 14px #2b4d9212}
-.tag{font-size:12px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
-.sheet h2{margin:6px 0 12px}
-#prompt,#auditoutput,#files{white-space:pre-wrap;overflow-wrap:anywhere}
-#prompt{font-size:14px;line-height:1.78}
-#files,#auditoutput{font:13px/1.8 ui-monospace,monospace;max-height:350px;overflow:auto;background:white;padding:15px;border-radius:9px;margin-top:10px}
-.guide{padding:22px 8px}.guide h2{font-size:16px}.guide ol{padding-left:20px;margin:8px 0;color:var(--muted);font-size:14px}
-.guide li{margin:4px 0}
-#toast{color:var(--teal);font-weight:650;background:#ecfaf3;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 24px;border:1px solid #a5d9ca;border-radius:10px;box-shadow:0 6px 24px #071c4230;z-index:1;width:max-content;max-width:92vw}
-#toast.error{color:#983d21;background:#fff7ea;border-color:#eac6ae}
-#audit .panel{max-width:830px}#audit p{margin:10px 0 15px;color:var(--muted)}#folder{max-width:100%}#folder::file-selector-button{padding:11px 15px;color:white;background:var(--accent);border:0;border-radius:8px;margin-right:12px;font:inherit;cursor:pointer}
-#auditoutput{background:var(--paper);font-family:inherit;font-size:15px}
-footer{padding:18px 0 28px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-@media(max-width:860px){.layout{grid-template-columns:1fr;gap:20px}.panel{padding:22px}main{padding-top:25px}}
-@media(max-width:520px){.bar{gap:0;padding-top:15px}.brand{width:100%;font-size:18px}.logo{width:28px;height:28px}nav button{padding:14px 2px 10px}.choices{grid-template-columns:1fr 1fr}.panel,.preview{padding:18px}.sheet{padding:16px}.lead{font-size:14px}.flex{flex-wrap:wrap}}
-</style>
-</head>
+.bar,.brand,nav,.flex{display:flex;align-items:center;gap:14px}.bar,.flex{justify-content:space-between}.bar{min-height:65px}.brand{font-size:20px;letter-spacing:-.4px;font-weight:720;gap:10px}
+.logo{width:30px;height:30px;fill:var(--green)}
+button,textarea,input{font:inherit;color:inherit}button,summary{cursor:pointer}button{background:white;border:1px solid var(--line);border-radius:9px;padding:8px 13px}
+button:hover{border-color:var(--green);background:#f0f8f4}button:disabled{opacity:.6;cursor:wait}
+nav button{border:none;border-bottom:3px solid transparent;border-radius:0;padding:19px 4px 16px;color:var(--muted)}
+nav [aria-pressed=true]{color:var(--green);border-color:var(--green);font-weight:650}
+:focus-visible{outline:3px solid #4995c1;outline-offset:3px}
+main{padding:26px 0 32px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,33px);letter-spacing:-.7px}h2{font-size:19px}h3{font-size:16px}.lead{color:var(--muted);margin:3px 0 21px}
+.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;align-items:start}
+.panel,.preview{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:23px 25px;box-shadow:0 3px 10px #143d3505}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend,label{display:block;font-weight:680;font-size:16px;padding:0}.no{color:var(--green);margin-right:10px;font-size:14px;font-weight:bold;font-variant-numeric:tabular-nums}
+.hint,.note,.guide,.small,#audit p{font-size:14px;color:var(--muted)}.hint{margin-top:5px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 20px}
+.choices button{white-space:pre-line;text-align:left;padding:9px 13px;font-size:13px;color:var(--muted);line-height:1.55}
+.choices button:first-child{grid-column:1/-1}.choices button::first-line{font-size:15px;font-weight:650;color:var(--ink);line-height:1.65}
+.choices [aria-pressed=true]{background:var(--mint);border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset;color:var(--green)}
+.choices [aria-pressed=true]::first-line{color:var(--green)}
+textarea,input[type=text]{display:block;width:100%;padding:9px 12px;border:1px solid #b8ccc8;border-radius:8px;margin:8px 0 5px;background:#fdfefd;resize:vertical}
+textarea{min-height:72px}.example{font-size:13px;line-height:1.6;color:var(--muted)}#taskExample{margin-top:6px}
+summary{font-weight:600;color:var(--green);font-size:14px}details{margin-top:15px}details label{margin-top:16px;font-size:15px}.prefs{border-top:1px solid var(--line);padding-top:14px}
+.preview{border-top:4px solid var(--green);padding-top:19px}.small{font-size:13px}
+#prompt,#files,#auditoutput{white-space:pre-wrap;overflow-wrap:anywhere}
+#prompt{padding:12px 14px;background:#f2f6f4;font-size:14px;line-height:1.66;border-radius:9px;margin-top:9px}
+#prompt.error{color:#902d19;background:#fff1eb}
+#copy{padding:4px 9px;font-size:13px;white-space:nowrap;color:var(--green)}#files{max-height:180px;overflow:auto;font-size:13px;padding:8px}
+.info{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}.info p{margin-top:5px;font-size:14px}
+.primary{border:none;width:100%;margin:15px 0 7px;padding:11px;background:var(--green);color:white;font-size:16px;font-weight:670}
+.primary:hover{background:#064e42}.note{font-size:13px}.guide{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}.guide h3{color:var(--ink)}.guide ol{margin:7px 0 0;padding-left:1.35em}.guide li+li{margin-top:5px}
+code{font-family:ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+#audit p{margin:9px 0 14px}#auditoutput{background:var(--paper);border-radius:9px;margin:16px 0;padding:12px}#folder{max-width:100%}
+#folder::file-selector-button{color:white;background:var(--green);border-radius:8px;padding:9px 12px;border:none;margin-right:12px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:15px 0 24px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;border-radius:9px;box-shadow:0 3px 15px #00202025;background:#164e42;color:white;padding:12px 19px;z-index:2}
+#toast.error{background:#8a3925}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.bar,main,footer{width:min(660px,92%)}.panel,.preview{padding:18px}}
+@media(max-width:530px){.bar{flex-wrap:wrap;gap:2px;padding-top:12px}.brand{width:100%}nav button{padding:11px 3px 9px}.choices button{padding:8px 9px}.flex{flex-wrap:wrap;gap:6px}main{padding-top:18px}.panel,.preview{padding:15px}}
+</style></head>
 <body>
 <header><div class="bar">
-<div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 7Q2 4 5 4H14L18 8H29Q32 8 32 11V14H2Z"/><path d="M2 16H32V27Q32 30 29 30H5Q2 30 2 27Z" opacity=".84"/><path d="M8 21H19" stroke="white" stroke-width="2.5"/></svg>Workspace Kit</div>
-<nav aria-label="操作"><button id="makeTab" aria-pressed="true">创建空间</button><button id="auditTab" aria-pressed="false">检查已有空间</button></nav>
+<div class="brand"><svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><path d="M2 7Q2 4 5 4H14L18 8H29Q32 8 32 11V14H2Z"/><path d="M2 16H32V27Q32 30 29 30H5Q2 30 2 27Z"/><path d="M8 21H19" stroke="white" stroke-width="2.5"/></svg>Workspace Kit</div>
+<nav aria-label="操作"><button id="makeTab" aria-pressed="true">新建工作空间</button><button id="auditTab" aria-pressed="false">检查已有空间</button></nav>
 </div></header>
 <main><div id="make">
-<h1>建立你的个人 AI 工作空间</h1>
-<p class="lead">用通用空间开始，也可以选择场景模板。每个空间都包含工作规则、材料索引、成果目录、进度记录和检查基线。</p>
+<h1>建一个能接着用的 AI 工作空间</h1>
+<p class="lead">换个对话，让 AI 读上次保存的进度，就能接着做。向导离线运行，不用安装，不上传资料。</p>
 <div class="layout">
 <div class="panel">
-<fieldset><legend><span class="no">01</span>选择起点</legend><div id="choices" class="choices"></div></fieldset>
-<section class="edit"><label for="task"><span class="no">02</span><span id="taskLabel">这里长期管理什么工作？</span></label>
-<textarea id="task" rows="2" maxlength="400" placeholder="例如，管理我的产品需求、项目进度和决策记录"></textarea></section>
-<section class="edit"><label for="source"><span class="no">03</span>材料有不同说法时，以什么为准？</label>
-<textarea id="source" rows="2" maxlength="400"></textarea></section>
-<details><summary>按需调整角色与写法</summary><label for="role">我的角色</label><input type="text" id="role" maxlength="60"><label for="style">我希望 AI 怎么写</label><textarea rows="2" id="style" maxlength="400"></textarea></details>
-<button class="primary" id="download">生成并下载工作空间 ZIP</button>
-<p class="note">只在当前页面处理。不会上传材料，也不会直接修改本机目录。</p>
+<fieldset><legend><span class="no">01</span>想先做哪类工作？</legend>
+<p class="hint">拿不准就用「通用空间」。不同选项会换一套工作要求和草稿提纲，文件夹结构都一样。下载前可以换，同一页切回来还能看到刚填的内容。刷新后会清空。</p>
+<div id="choices" class="choices"></div></fieldset>
+<section><label for="task"><span class="no">02</span><span id="taskLabel">你常让 AI 帮忙做哪件事？</span></label>
+<p class="hint" id="taskUse"></p>
+<textarea id="task" rows="2" maxlength="400" aria-describedby="taskUse taskExample" placeholder="给谁，整理什么，最后要看到什么"></textarea>
+<p class="example" id="taskExample"></p></section>
+<details class="prefs" id="prefs"><summary>按需调整判断依据、角色和写法</summary>
+<p class="hint">不想改的项目，保留原文就好。清空后需要重新填写。职责最多 60 个字符，其他各项最多 400 个。</p>
+<label for="source">两份材料说法不一样时，先看哪份？</label>
+<p class="hint">告诉 AI 遇到冲突时怎么核对。写判断方法就行，别贴材料原文。</p>
+<textarea id="source" rows="2" maxlength="400"></textarea>
+<p class="example">「以签字纪要为准，没签字的单列」比「以最新的为准」更清楚。</p>
+<label for="role">这件事里，你负责什么？</label>
+<p class="hint">AI 会按你的职责组织回答。写分工就行，不用填姓名。</p>
+<input id="role" type="text" maxlength="60">
+<p class="example">「负责接口评审的架构师」比「技术」更具体。</p>
+<label for="style">你想先看到什么？</label>
+<p class="hint">AI 会按这个顺序和格式写草稿。</p>
+<textarea id="style" rows="2" maxlength="400"></textarea>
+<p class="example">「先列三条风险，每条写上负责人」比「专业一点」更好用。</p>
+</details>
 </div>
-<div>
-<div class="preview"><div class="flex"><span class="eyebrow">工作空间预览</span><button id="copy" class="copy">复制提示词</button></div>
-<div class="sheet"><div class="tag">第一次使用.md</div><h2 id="title"></h2><div id="prompt"></div></div>
-<details><summary id="filecount">查看将生成的文件</summary><div id="files"></div></details></div>
-<div class="guide"><h2>下载后怎么用？</h2><ol><li>解压到新位置，打开 my-workspace 文件夹。</li><li>把获准使用的材料放进 content/assets/。</li><li>让能读文件的 AI 打开此目录，发出上面的提示词，并告诉它材料路径。</li></ol></div>
+<div class="preview">
+<div class="flex"><h2><span class="no">03</span>先核对，再下载</h2><button id="copy">复制给 AI 的话</button></div>
+<p class="hint" id="title"></p>
+<div id="prompt" aria-live="polite"></div>
+<div class="info">
+<h3>下载后会得到什么？</h3>
+<p>一个 ZIP 压缩包，里面有工作要求、文件清单、草稿提纲和进度记录。解压后再把获准使用的材料放进去。</p>
+<p id="where"></p><p>在工具包外找个空位置解压，打开 <code>my-workspace/第一次使用.md</code>。</p>
+<details><summary id="filecount">查看文件清单</summary><div id="files"></div></details>
+</div>
+<button class="primary" id="download">确认并下载工作空间 ZIP</button>
+<p class="note">本页只在本机生成压缩包，不上传资料，也不会把文件写进已有工作空间。把内容交给 AI 前，请另行确认分享范围。</p>
+<div class="guide"><h3>怎么让下一个对话接上？</h3>
+<ol>
+<li>解压时碰到同名文件夹，就换个位置。打开有 <code>AGENTS.md</code> 的文件夹。</li>
+<li>把一份获准使用的材料放进 <code>content/assets/</code>。让 AI 打开这个空间，给它材料路径和上面那段话。</li>
+<li>核对草稿，再请 AI 预览要记下的决定、出处和下一步。确认后保存到 <code>memory/snapshot.md</code>，也可以自己保存。</li>
+<li>另开对话，打开同一目录。问「读 AGENTS.md 和上次进度，核对原件。定了什么？还有什么没定？下一步做什么？先别改文件。」</li>
+</ol>
+<p class="hint">AI 读不到本机文件时，每次只提供获准分享的脱敏摘录和进度。它不能自己打开本机路径。</p></div>
 </div></div></div>
-<div id="audit" hidden><h1>这里有什么变化？</h1><p class="lead">选择解压后的 my-workspace 根目录，检查新增、缺失和规则变化。</p>
-<div class="panel"><h2>只读检查</h2>
-<p>仅选择你有权检查的工作目录。浏览器可能显示“上传文件夹”的确认，本页仅读取你选择的文件，在本地比对，不发送到网络。</p>
+<div id="audit" hidden><h1>看看哪些文件变了</h1>
+<p class="lead">选择放有 AGENTS.md 和 core 文件夹的那一层。文件夹改过名也可以。</p>
+<div class="panel"><h2>只检查，不改文件</h2>
+<p>只选你有权查看的文件夹。浏览器可能提示“上传文件夹”，本页只在本机比对浏览器提供的文件，不发送到网络。</p>
 <input type="file" id="folder" webkitdirectory multiple aria-label="选择要检查的工作空间">
-<div id="auditoutput" aria-live="polite">还没有选择目录。</div>
-<p>检查只覆盖浏览器提供的文件。要应用修改，请在终端运行 workspace-kit govern 目录，查看预览并确认。没有可识别基线的目录只会列出文件。</p></div></div>
-</main><footer class="flex"><span>Workspace Kit　0.2.0</span><span>本地运行　/　无需账号　/　无外部请求</span></footer>
+<div id="auditoutput" aria-live="polite">选好文件夹后，结果会显示在这里。</div>
+<p>没有可用的对照记录时，只能列出文件。“索引”就是文件清单。显示“未登记”时，原件仍在原处。一个文件可能同时出现在几类提醒里。</p>
+<p>要改动文件，请在完整工具包目录运行 <code>node cli.js govern "工作空间路径"</code>，把路径换成实际位置。先看预览，确认后才会备份并写入。</p></div></div>
+</main><footer class="flex"><span>Workspace Kit　0.2.0</span><span>离线向导　·　无需安装</span></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -149,6 +189,21 @@ const WorkspaceKit = (() => {
       ask:'这次要交给谁，用来做什么决定？',example:''
     }
   };
+  // 只用于展示。原模板名称、默认值和写入的文件保持不变。
+  const guide = {
+    general:['通用空间','几类工作一起管，或还没想好','你常让 AI 帮忙做哪件事？','给项目组整理版本决定，列出还没拍板的事项','管理项目'],
+    weekly:['写项目周报','汇总一周的进展、风险和计划','这份周报给谁看，要说清什么？','给项目负责人写周报，分开列出已送审和已通过的事项','写个周报'],
+    meeting:['跟进会议待办','分清决定、提议和谁来跟进','会后要让谁知道哪些决定和待办？','给参会人列出已定事项、负责人和截止时间','整理一下会议'],
+    product:['整理需求评审结论','核对通过范围、验收条件和疑问','评审后，谁要看哪些结论？','给研发列出已通过的需求、验收条件和待确认项','分析需求'],
+    custom:['自己写任务','已有明确交付物，其他四项都不合适','要给谁做一份什么，里面要有什么？','给采购组做一张供应商对比表，列出价格和交付风险','帮我做分析']
+  };
+  const fieldNames = {role:'职责',task:'任务',source:'判断依据',style:'写法'};
+  const emptyAdvice = {
+    role:'请写上你的分工，例如“负责接口评审的架构师”。',
+    task:'请写一句任务，例如“给项目组整理本周风险和下一步”。',
+    source:'请写明先看哪份材料。拿不准可写“说法不一致时先问我”。',
+    style:'请写一句你想要的格式，例如“先列结论，再列依据”。'
+  };
   const areas = {
     'content/assets':'原始材料，记录来源、日期和版本',
     'content/knowledge':'经核实的知识，注明出处和适用范围',
@@ -158,8 +213,11 @@ const WorkspaceKit = (() => {
     'memory':'任务进度和下次行动',
     'content/tools':'辅助工具，运行前核实来源和权限'
   };
-  function clean(s, max = 400) {
-    assert(typeof s === 'string' && s.trim() && s.length <= max && !/[\u0000-\u001f\u007f]/.test(s), '请填写单行文字，长度不超过 ' + max + ' 个字符。');
+  function clean(s, max = 400, key) {
+    const label=fieldNames[key]||'内容';
+    assert(typeof s==='string' && s.trim(),emptyAdvice[key]||'请写一行文字。');
+    assert(s.length<=max,label+'太长了，请缩到 '+max+' 个字符以内。');
+    assert(!/[\u0000-\u001f\u007f]/.test(s),label+'请写在一行里，去掉换行或制表符后再试。');
     return s.trim();
   }
   function profile(id, values = {}) {
@@ -170,7 +228,7 @@ const WorkspaceKit = (() => {
       assert(k !== 'scene' && Object.hasOwn(answer,k),'未知设置项 ' + k);
       if (values[k] !== undefined) answer[k] = values[k];
     }
-    for (const k in answer) answer[k] = clean(answer[k],k === 'role'?60:400);
+    for (const k in answer) answer[k] = clean(answer[k],k === 'role'?60:400,k);
     return answer;
   }
   function prompt(p) {
@@ -240,7 +298,7 @@ const WorkspaceKit = (() => {
     const files=Object.keys(current).sort();
     let model;
     try { model=decode(baseText); } catch {
-      return {mode:'inventory',files,skipped,note:'没有可识别的基线。仅展示当前文件，无法推断什么是新增或丢失。'};
+      return {mode:'inventory',files,skipped,note:'没找到可用的对照记录。请确认选中了工作空间最外层。这里只列出文件，无法判断新增或丢失，也不会改动原件。'};
     }
     const {p,tracked}=model;
     const standard=system(p,tracked,model.schema), expected=await hashes(standard);
@@ -263,7 +321,7 @@ const WorkspaceKit = (() => {
     return report;
   }
   const labels={missing:'缺少标准文件',conflict:'规则或索引有差异',added:'未登记',changed:'已登记内容改变',lost:'未找到已登记文件',unindexed:'需核对索引',skipped:'未检查'};
-  return {BASE,PROFILE,SCHEMA,DEFAULT_SCENE,scenes,areas,assert,profile,system,prompt,baseline,decode,generate,digest,hashes,audit,labels,json,safeName};
+  return {BASE,PROFILE,SCHEMA,DEFAULT_SCENE,scenes,guide,areas,assert,profile,system,prompt,baseline,decode,generate,digest,hashes,audit,labels,json,safeName};
 })();
 if(typeof module==='object') module.exports = WorkspaceKit;
 
@@ -313,48 +371,67 @@ if(typeof module==='object')module.exports=packWorkspace;
   const fields=['role','task','source','style'];
   function read() {return Object.fromEntries(fields.map(key=>[key,$(key).value.replace(/\s+/g,' ').trim()]));}
   const current=()=>k.profile(active,read());
-  function preview(){
+  function preview(justSelected=false){
     const i=++rev;
-    $('title').textContent=k.scenes[active].label+'工作底稿';
-    $('files').textContent='';$('filecount').textContent='查看将生成的文件';
+    $('title').textContent=k.guide[active][0]+' · 下面是可以发给 AI 的话';
+    $('where').textContent='文件名是 my-workspace-'+active+'.zip，保存位置由浏览器决定。';
+    $('prompt').className='';
+    $('files').textContent='';$('filecount').textContent='查看文件清单';
     try{
       const p=current();$('prompt').textContent=k.prompt(p);
       k.generate(p).then(files=>{
         if(i!==rev)return;
-        $('filecount').textContent='查看将生成的 '+Object.keys(files).length+' 个文件';
+        $('filecount').textContent='查看全部 '+Object.keys(files).length+' 个文件';
         $('files').textContent=Object.keys(files).sort().join('\n');
       }).catch(err=>{if(i===rev)$('files').textContent=err.message;});
-    }catch{$('prompt').textContent='请填好任务、依据、角色和写法，预览会在这里更新。';}
+    }catch(err){
+      if(justSelected && active==='custom' && !$('task').value){
+        $('prompt').textContent='先写一句任务，写好就能在这里核对。也可以选「通用空间」，直接用现成的建议。';
+        return;
+      }
+      $('prompt').className='error';
+      const vals=read(),empty=fields.find(key=>!vals[key]);
+      const fallback=empty&&k.scenes[active][empty];
+      $('prompt').textContent=(empty&&empty!=='task'?'展开「按需调整判断依据、角色和写法」。':'')+err.message+(fallback?' 也可以填回「'+fallback+'」。':'');
+    }
   }
   function select(id){
     active=id;
-    $('taskLabel').textContent=id===k.DEFAULT_SCENE?'这里长期管理什么工作？':'这次要给谁交付什么？';
+    const [, ,question,example,weak]=k.guide[id];
+    $('taskLabel').textContent=question;
+    $('taskUse').textContent=(id==='custom'?'这一项要自己写。':'可以保留原文。')+'这句话会写进工作空间，告诉 AI 要帮你做什么。最多 400 个字符。';
+    $('taskExample').textContent='「'+example+'」比「'+weak+'」更清楚。';
+    $('task').placeholder=example;
     for(const key of fields) $(key).value=(drafts[id]||k.scenes[id])[key];
     for(const b of $('choices').children)b.setAttribute('aria-pressed',String(b.dataset.id===id));
-    preview();
+    preview(true);
   }
-  for(const [id,s] of Object.entries(k.scenes)){
-    const b=document.createElement('button');b.dataset.id=id;b.textContent=s.label;
+  for(const id of Object.keys(k.scenes)){
+    const b=document.createElement('button');b.dataset.id=id;b.textContent=k.guide[id].slice(0,2).join('\n');
     b.onclick=()=>{drafts[active]=read();select(id);};
     $('choices').appendChild(b);
   }
-  for(const key of fields)$(key).oninput=preview;
+  for(const key of fields)$(key).oninput=()=>preview();
   select(active);
   function tab(make){
     $('make').hidden=!make;$('audit').hidden=make;
     $('makeTab').setAttribute('aria-pressed',String(make));$('auditTab').setAttribute('aria-pressed',String(!make));
   }
   $('makeTab').onclick=()=>tab(true);$('auditTab').onclick=()=>tab(false);
+  function explainError(err){
+    preview();
+    message($('prompt').className==='error'?$('prompt').textContent:err.message,true);
+  }
   $('copy').onclick=async()=>{
     try {
       const t=k.prompt(current());
-      try {await navigator.clipboard.writeText(t);message('已复制。请把提示词和材料位置一起发给 AI。');}
+      try {await navigator.clipboard.writeText(t);message('已复制。等工作空间解压后，再把这段话和材料路径发给 AI。');}
       catch{
         const range=document.createRange();range.selectNodeContents($('prompt'));
         const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
-        message('已选中提示词，请按 Ctrl+C 或 ⌘C 复制。');
+        message('已选中这段话。按 Ctrl+C 或 ⌘C 复制。');
       }
-    }catch(err){message(err.message,true);}
+    }catch(err){explainError(err);}
   };
   $('download').onclick=async()=>{
     $('download').disabled=true;
@@ -364,12 +441,14 @@ if(typeof module==='object')module.exports=packWorkspace;
       a.href=url;a.download='my-workspace-'+p.scene+'.zip';
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-      message('ZIP 已生成。解压后打开「第一次使用.md」。');
-    }catch(err){message(err.message,true);}finally{$('download').disabled=false;}
+      message('已请求下载。请看浏览器下载记录，解压后打开 my-workspace/第一次使用.md。');
+    }catch(err){
+      explainError(Error('没能生成下载文件。请保留本页，核对填写内容和浏览器的下载权限后再试。'+err.message));
+    }finally{$('download').disabled=false;}
   };
   $('folder').onchange=async ev=>{
     const i=++serial, out=$('auditoutput'),files=Array.from(ev.target.files);
-    if(!files.length){out.textContent='目录为空或未选择目录。';return;}
+    if(!files.length){out.textContent='没读到文件。请重新选择解压后放有 AGENTS.md 的文件夹。';return;}
     out.textContent='正在本地检查…';
     try {
       k.assert(files.length<=10000,'文件太多，请只选择工作空间根目录。');
@@ -388,7 +467,7 @@ if(typeof module==='object')module.exports=packWorkspace;
       if(i!==serial)return;
       out.textContent=a.mode==='inventory'?[a.note,'已看到 '+a.files.length+' 个文件，跳过 '+skipped.length+' 项。',...a.files].join('\n'):
         ['任务　'+a.profile.task,...Object.entries(k.labels).map(([q,t])=>t+'　'+a[q].length+(a[q].length?'\n'+a[q].join('\n'):''))].join('\n\n');
-    }catch(err){if(i===serial)out.textContent='检查未完成。'+err.message;}
+    }catch(err){if(i===serial)out.textContent='检查没完成。请确认选中了一个工作空间。'+err.message;}
     finally{ev.target.value='';}
   };
 })();

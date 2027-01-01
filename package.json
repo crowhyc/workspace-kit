@@ -2,6 +2,7 @@
   "name": "workspace-kit",
   "version": "0.2.0",
   "description": "初始化个人 AI 工作空间，管理规则、材料索引、成果与进度。",
+  "license": "MIT",
   "type": "commonjs",
   "bin": { "workspace-kit": "./cli.js" },
   "files": ["cli.js", "lib", "index.html", "README.md"],
