@@ -1,0 +1,15 @@
+{
+  "name": "workspace-kit",
+  "version": "0.1.0",
+  "description": "从一项实际工作开始，创建、检查和维护个人 AI 工作空间。",
+  "type": "commonjs",
+  "bin": { "workspace-kit": "./cli.js" },
+  "files": ["cli.js", "lib", "index.html", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node cli.js",
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js"
+  },
+  "private": true
+}

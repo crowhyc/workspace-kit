@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+*.zip
+*.tgz
+my-workspace/
+workspace-demo/
+*.log
+*.local
