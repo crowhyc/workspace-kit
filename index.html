@@ -116,7 +116,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div>
 <button class="primary" id="download">确认并下载工作空间 ZIP</button>
 <p class="note">本页只在本机生成压缩包，不上传资料，也不会把文件写进已有工作空间。把内容交给 AI 前，请另行确认分享范围。</p>
-<div class="guide"><h3>怎么让下一个对话接上？</h3>
+<div class="guide"><h3>先试一次交接</h3>
+<button id="handoffDemo">下载已填好进度的虚构示例</button>
+<p class="hint">解压到独立位置。让新对话打开，问：通过了什么？未决事项如何处理？现在先做什么、暂时不做什么？请给出处。示例仅用于测试。</p><h3>怎么让下一个对话接上？</h3>
 <ol>
 <li>解压时碰到同名文件夹，就换个位置。打开有 <code>AGENTS.md</code> 的文件夹。</li>
 <li>把一份获准使用的材料放进 <code>content/assets/</code>。让 AI 打开这个空间，给它材料路径和上面那段话。</li>
@@ -125,7 +127,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </ol>
 <p class="hint">AI 读不到本机文件时，每次只提供获准分享的脱敏摘录和进度。它不能自己打开本机路径。</p></div>
 </div></div></div>
-<div id="audit" hidden><h1>看看哪些文件变了</h1>
+<div id="audit" hidden><h1>看看文件变化和交接缺项</h1>
 <p class="lead">选择放有 AGENTS.md 和 core 文件夹的那一层。文件夹改过名也可以。</p>
 <div class="panel"><h2>只检查，不改文件</h2>
 <p>只选你有权查看的文件夹。浏览器可能提示“上传文件夹”，本页只在本机比对浏览器提供的文件，不发送到网络。</p>
@@ -133,7 +135,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <div id="auditoutput" aria-live="polite">选好文件夹后，结果会显示在这里。</div>
 <p>没有可用的对照记录时，只能列出文件。“索引”就是文件清单。显示“未登记”时，原件仍在原处。新增材料登记后会同步更新所属分类的清单。</p>
 <p>要改动文件，请在完整工具包目录运行 <code>node cli.js govern "工作空间路径"</code>，把路径换成实际位置。先看预览，确认后才会备份并写入。</p></div></div>
-</main><footer class="flex"><span>Workspace Kit　0.3.0</span><span>离线向导　·　无需安装</span></footer>
+</main><footer class="flex"><span>Workspace Kit　0.4.0</span><span>离线向导　·　无需安装</span></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -142,7 +144,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 const WorkspaceKit = (() => {
   const LEGACY = 'workspace-kit/1';
   const V2 = 'workspace-kit/2';
-  const SCHEMA = 'workspace-kit/3';
+  const V3 = 'workspace-kit/3';
+  const SCHEMA = 'workspace-kit/4';
   const DEFAULT_SCENE = 'general';
   const BASE = 'core/baseline.json';
   const PROFILE = 'core/profile.json';
@@ -261,7 +264,7 @@ const WorkspaceKit = (() => {
 `# 从这里开始\n\n你的工作空间已经建立。保留这个目录，在这里积累资料、成果和进度。工具包请单独保存。\n\n## 第一次交给 AI\n\n1. 将授权使用的材料放入 content/assets/。暂时没有材料也可以先说目标。\n2. 在支持本地文件的 AI 中打开当前目录，提供材料路径，复制下段话。\n\n${prompt(p)}\n\n3. 核对草稿和来源。需要保存时把草稿放入 content/deliverables/draft/，并更新 memory/snapshot.md。\n\n## 下一次接手\n\n请从 AGENTS.md 接手，读上次进度，核对相关原件，先说明已确认事项、缺口与下一步。\n\n## 维护这个空间\n\n从工具目录运行 node cli.js doctor "工作空间路径" 检查变化。用 node cli.js govern "工作空间路径" 逐项预览后再确认。路径请替换成实际位置。\n`
     };
     // Keep older workspaces on their exact original templates during checks and repairs.
-    if(schema===SCHEMA){
+    if(schema===SCHEMA||schema===V3){
       files['AGENTS.md']=`# 从这里接手
 先核对目录、任务和资料权限，已有答案不重复问。复杂任务先简述目标、计划和验证方式。
 - 日常工作直接读 core/profile.json、memory/snapshot.md，按记录核对本次授权的原件。找不到原件时查相应目录的 INDEX.md。需要提纲时读 skills/work/SKILL.md。
@@ -302,6 +305,20 @@ ${prompt(p)}
 在工具目录执行 node cli.js doctor "工作空间路径" 只读检查。要整理时可直接运行 node cli.js govern "工作空间路径"，按提示选择，再核对预览并确认。把路径换成实际位置。
 `;
     }
+    if(schema===SCHEMA){
+      files['AGENTS.md']+=`- 每次接手先核对进度中的依据和原件；发现缺失、变化或未校验时，说明具体缺口，暂停依赖该依据的结论。文件已登记不代表结论仍有效。必要时运行 doctor。
+- 收工时识别新的决定、范围变化、完成项和待办。只有值得下次接手的变化才展示拟保存内容，问用户是否保存；拒绝或无变化时不写，不重复追问。按下方 memory-policy.md 格式记录。
+`;
+      files['core/memory-policy.md']+=`
+## 收工时怎么记
+在现有 memory/snapshot.md 中保留其他任务的记录。只把用户确认的决定、待确认项和下一步写进去。使用“## 下一步”标题，写清行动、责任人或需确认的责任人。对每份核对过的依据用一行：
+- 依据: \`content/assets/文件.md\` sha256: 实际文件SHA256
+路径相对于工作空间根目录，摘要必须从实际文件字节计算（例如工具目录运行 node cli.js doctor "工作空间路径" --json --evidence "content/assets/文件.md"）。未核对时不填假摘要。不再适用的依据保留说明或经确认调整。写前展示完整变化，明确同意才保存；无变化不提醒。
+`;
+      files['第一次使用.md']+=`
+工作收尾时，AI 应主动提出一份简短的进度草稿（仅有新决定或下一步时）。你确认后才保存。只读检查会提示进度缺项、依据缺失或内容变化；业务结论仍需 AI 与你核对。
+`;
+    }
     for(const [a,desc] of Object.entries(areas)) {
       const names = Object.keys(tracked).filter(n=>area(n)===a).sort();
       files[a+'/INDEX.md']='# '+desc+'\n\n'+(names.length?names.map(n=>'- '+n).join('\n'):'尚无登记项。')+'\n';
@@ -325,9 +342,55 @@ ${prompt(p)}
     const extra=starter(p), known=await hashes(extra);
     return {...system(p,known), ...extra, [BASE]:baseline(p,known)};
   }
+  const SNAP = 'memory/snapshot.md';
+  const isEvidence=n=>safeName(n) && /^(content\/(assets|knowledge|deliverables\/(draft|final))|communications)\//.test(n) && !n.endsWith('/INDEX.md');
+  // Compare the evidence captured at confirmation, independently of the governance baseline.
+  function handoff(current, text, report){
+    if(report.mode!=='managed')return {status:'unknown',issues:['空间未识别，无法检查交接。'],sources:[]};
+    const issues=[],sources=[];
+    if(report.skipped.length)issues.push('部分文件未检查，交接有效性无法完整判断。');
+    if([...report.missing,...report.conflict].some(n=>['AGENTS.md',PROFILE].includes(n)))issues.push('入口或个人要求缺失/变化，先核对规则。');
+    if(!Object.hasOwn(current,SNAP))return {status:'review',issues:[...issues,'进度文件缺失或未检查，请找回并核对。'],sources};
+    if(typeof text!=='string')return {status:'review',issues:[...issues,'进度未读取，请核对文件。'],sources};
+    if(text.trim()===starter(report.profile)[SNAP].trim()||!text.trim())return {status:issues.length?'review':'new',issues:[...issues,'尚未保存第一项工作进度。'],sources};
+    const action=text.match(/^## 下一步[ \t]*\r?\n([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/m);
+    if(!action||!action[1].trim()||/^(待填写|待定|暂无|未知|待确认)[。.!！]?$/.test(action[1].trim()))issues.push('未找到明确的下一步段落，请确认行动或待确认事项。');
+    const seen=new Set();
+    for(const line of text.split(/\r?\n/)){
+      if(!/^\s*(?:-\s*)?依据[:：]/.test(line))continue;
+      const m=line.match(/^\s*(?:-\s*)?依据[:：]\s*`([^`]+)`(?:\s+sha256:\s*([a-f0-9]{64}))?\s*$/);
+      if(!m||!isEvidence(m[1])){issues.push('依据格式或路径不受支持，请按进度格式核对。');continue;}
+      const [,path,hash]=m;
+      if(seen.has(path)){issues.push('依据重复，请核对 '+path);continue;}seen.add(path);
+      const now=current[path];
+      let status='same';
+      if(!Object.hasOwn(current,path))status=report.skipped.some(n=>path===n||path.startsWith(n+'/'))?'unchecked':'missing';
+      else if(!hash)status='unverified';
+      else if(hash!==now)status='changed';
+      sources.push({path,status});
+      if(status!=='same')issues.push(({missing:'依据不存在',unchecked:'依据未检查',unverified:'依据未留校验摘要',changed:'依据自确认后已变化'})[status]+'：'+path);
+    }
+    if(!sources.length)issues.push('未找到可校验的依据记录。旧进度或无原件任务请由 AI/用户核对。');
+    return {status:issues.length?'review':'checkable',issues,sources};
+  }
+  function handoffLines(h){
+    const labels={unknown:'无法检查',review:'待核对',new:'尚未开始',checkable:'记录可核对'};
+    return ['交接检查　'+labels[h.status],...h.issues,'文件检测不能证明业务结论正确；请核对原件和下一步。'];
+  }
+  const closeHint='收工时如有新决定、完成项或待办，先展示拟保存的进度，问是否记录；无变化或未获同意不写。确认后仅更新 memory/snapshot.md，保留其他任务。用“## 下一步”记录行动，每份已核对原件写一行“依据: `空间相对路径` sha256: 实际64位摘要”，摘要可由 doctor --json --evidence 路径或本机计算获得。未经核对不得填写或刷新摘要。';
+  function workPrompt(p){return prompt(p)+'\n'+closeHint;}
+  async function handoffDemo(){
+    const p=profile('product',{task:'继续导出评审',source:'以已确认的评审原件为准，未确认项单列'});
+    const path='content/assets/评审记录.md';
+    const extra=starter(p);
+    extra[path]='# 虚构评审记录\n仅通过导出当前页。导出全部待数据负责人确认。小林周五前补验收条件。\n';
+    extra[SNAP]='# 当前进度\n已确认：仅通过当前页。待确认：导出全部。\n会后新决定：先列验收清单，暂不写排期。\n- 依据: `'+path+'` sha256: '+await digest(extra[path])+'\n\n## 下一步\n小林周五前补验收条件；先列验收清单，暂不写排期。\n';
+    const tracked=await hashes(extra);
+    return {...system(p,tracked),...extra,[BASE]:baseline(p,tracked)};
+  }
   function decode(text) {
     const b=JSON.parse(text);
-    assert([SCHEMA,V2,LEGACY].includes(b?.schema) && b.profile && b.tracked && typeof b.tracked==='object' && !Array.isArray(b.tracked),'基线版本或格式不匹配');
+    assert([SCHEMA,V3,V2,LEGACY].includes(b?.schema) && b.profile && b.tracked && typeof b.tracked==='object' && !Array.isArray(b.tracked),'基线版本或格式不匹配');
     const {scene,...fields}=b.profile,p=profile(scene,fields);
     assert(b.schema!==LEGACY || scene!==DEFAULT_SCENE,'旧版基线不支持这个场景');
     assert(json(p)===json(b.profile),'个人设置结构已变更');
@@ -370,7 +433,7 @@ ${prompt(p)}
     const added=new Set(report.added);
     return report.unindexed.filter(n=>!added.has(n));
   }
-  return {visiblePaths,BASE,PROFILE,SCHEMA,DEFAULT_SCENE,scenes,guide,areas,assert,profile,system,prompt,baseline,decode,generate,digest,hashes,audit,labels,json,safeName};
+  return {SNAP,isEvidence,handoff,handoffLines,workPrompt,handoffDemo,visiblePaths,BASE,PROFILE,SCHEMA,DEFAULT_SCENE,scenes,guide,areas,assert,profile,system,prompt,baseline,decode,generate,digest,hashes,audit,labels,json,safeName};
 })();
 if(typeof module==='object') module.exports = WorkspaceKit;
 
@@ -427,7 +490,7 @@ if(typeof module==='object')module.exports=packWorkspace;
     $('prompt').className='';
     $('files').textContent='';$('filecount').textContent='查看文件清单';
     try{
-      const p=current();$('prompt').textContent=k.prompt(p);
+      const p=current();$('prompt').textContent=k.workPrompt(p);
       k.generate(p).then(files=>{
         if(i!==rev)return;
         $('filecount').textContent='查看全部 '+Object.keys(files).length+' 个文件';
@@ -473,7 +536,7 @@ if(typeof module==='object')module.exports=packWorkspace;
   }
   $('copy').onclick=async()=>{
     try {
-      const t=k.prompt(current());
+      const t=k.workPrompt(current());
       try {await navigator.clipboard.writeText(t);message('已复制。等工作空间解压后，再把这段话和材料路径发给 AI。');}
       catch{
         const range=document.createRange();range.selectNodeContents($('prompt'));
@@ -495,6 +558,16 @@ if(typeof module==='object')module.exports=packWorkspace;
       explainError(Error('没能生成下载文件。请保留本页，核对填写内容和浏览器的下载权限后再试。'+err.message));
     }finally{$('download').disabled=false;}
   };
+  $('handoffDemo').onclick=async()=>{
+    $('handoffDemo').disabled=true;
+    try{
+      const url=URL.createObjectURL(packWorkspace(await k.handoffDemo())),a=document.createElement('a');
+      a.href=url;a.download='workspace-kit-handoff-demo.zip';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      message('解压到独立空位置，让新对话读示例空间。按 README 三题核对。');
+    }catch(err){message('未能下载示例：'+err.message,true);}
+    finally{$('handoffDemo').disabled=false;}
+  };
   $('folder').onchange=async ev=>{
     const i=++serial, out=$('auditoutput'),files=Array.from(ev.target.files);
     if(!files.length){out.textContent='没读到文件。请重新选择解压后放有 AGENTS.md 的文件夹。';return;}
@@ -502,15 +575,17 @@ if(typeof module==='object')module.exports=packWorkspace;
     try {
       k.assert(files.length<=10000,'文件太多，请只选择工作空间根目录。');
       const m=Object.create(null),skipped=[];
-      let total=0,base='';
+      let total=0,base='',snapshot;
       for (const f of files) {
         if(i!==serial)return;
         const n=f.webkitRelativePath.split('/').slice(1).join('/');
         if(n.startsWith('workspace-backups/') || ['.DS_Store','Thumbs.db','desktop.ini'].includes(f.name))continue;
         if(!k.safeName(n)||f.size>32*1024*1024||total+f.size>256*1024*1024){skipped.push(n);continue;}
         total+=f.size;
-        m[n]=await k.digest(await f.arrayBuffer());
-        if(n===k.BASE)base=await f.text();
+        const bytes=await f.arrayBuffer();
+        m[n]=await k.digest(bytes);
+        if(n===k.BASE)base=new TextDecoder().decode(bytes);
+        if(n===k.SNAP)snapshot=new TextDecoder().decode(bytes);
       }
       const a=await k.audit(m,base,skipped);
       if(i!==serial)return;
@@ -518,7 +593,7 @@ if(typeof module==='object')module.exports=packWorkspace;
         ['任务　'+a.profile.task,...Object.entries(k.labels).map(([q,t])=>{
           const paths=k.visiblePaths(a,q);
           return t+'　'+paths.length+(paths.length?'\n'+paths.join('\n'):'');
-        })].join('\n\n');
+        }),...k.handoffLines(k.handoff(m,snapshot,a))].join('\n\n');
     }catch(err){if(i===serial)out.textContent='检查没完成。请确认选中了一个工作空间。'+err.message;}
     finally{ev.target.value='';}
   };

@@ -33,9 +33,9 @@ function help(){
   workspace-kit init [目录]           在空目录创建，支持 --scene general|weekly|meeting|product|custom
                                       --role 角色 --task 任务 --source 依据 --style 写法
                                       --preview 只预览，--yes 明确按给定设置执行
-  workspace-kit demo [目录]           生成含虚构资料的会议练习，默认 ./workspace-demo
+  workspace-kit demo [目录]           生成含虚构资料的会议练习；--handoff 体验交接
   workspace-kit prompt [目录]         取得新会话的第一条提示词
-  workspace-kit doctor [目录]         只读检查，支持 --json
+  workspace-kit doctor [目录]         只读检查结构和交接；--json --evidence 路径 可取依据摘要
   workspace-kit govern [目录]         可按编号批选新增原件，预览确认后执行
                                       --restore 路径 --include 路径 --accept 路径
                                       --role 角色 --task 任务 --source 依据 --style 写法
@@ -79,16 +79,16 @@ function showPreview(r,choice,preview,batch) {
   }
 }
 async function main(){
-  const types={};for(const q of ['yes','preview','json','help','version'])types[q]={type:'boolean'};
+  const types={};for(const q of ['yes','preview','json','help','version','handoff'])types[q]={type:'boolean'};
   for(const q of ['scene','task','role','style','source','apply'])types[q]={type:'string'};
-  for(const q of ['restore','include','accept'])types[q]={type:'string',multiple:true};
+  for(const q of ['restore','include','accept','evidence'])types[q]={type:'string',multiple:true};
   const {values:o,positionals:pos}=parseArgs({args,options:types,allowPositionals:true});
   if(o.help||pos[0]==='help')return help();
   if(o.version)return log(require('./package.json').version);
   const [op='init',arg]=pos;
   k.assert(['init','demo','doctor','prompt','govern'].includes(op) && pos.length<=2,'请运行 workspace-kit --help 查看用法。');
   const fields=Object.fromEntries(['role','task','source','style'].filter(k=>k in o).map(k=>[k,o[k]]));
-  const allowed={init:['role','task','source','style','yes','preview','scene'],demo:['preview','yes'],doctor:['json'],prompt:[],govern:['role','task','source','style','restore','include','accept','apply','preview']};
+  const allowed={init:['role','task','source','style','yes','preview','scene'],demo:['preview','yes','handoff'],doctor:['json','evidence'],prompt:[],govern:['role','task','source','style','restore','include','accept','apply','preview']};
   for(const key of Object.keys(o))k.assert(allowed[op].includes(key),'此命令不支持 --'+key);
   const r=disk.rootPath(arg??(op==='init'?'my-workspace':op==='demo'?'workspace-demo':'.'));
   if(op==='init'||op==='demo'){
@@ -104,9 +104,10 @@ async function main(){
       fields.task=(await ask(preset.task?'回车保留 ['+preset.task+']':'请写一句任务，最多 400 个字符。'))||preset.task;
     }
     const p=k.profile(scene,fields);
-    const files=await k.generate(p);
-    if(demo)files['content/assets/练习纪要.md']='# 虚构示例，仅供练习\n'+preset.example+'\n';
-    log('\n请核对创建位置和工作要求\n位置　'+r+'\n用途　'+k.guide[scene][0]+'\n任务　'+p.task+'\n依据　'+p.source+'\n职责　'+p.role+'\n写法　'+p.style);
+    const files=demo&&o.handoff?await k.handoffDemo():await k.generate(p);
+    const shown=demo&&o.handoff?k.decode(files[k.BASE]).p:p;
+    if(demo&&!o.handoff)files['content/assets/练习纪要.md']='# 虚构示例，仅供练习\n'+preset.example+'\n';
+    log('\n请核对创建位置和工作要求\n位置　'+r+'\n用途　'+k.guide[shown.scene][0]+'\n任务　'+shown.task+'\n依据　'+shown.source+'\n职责　'+shown.role+'\n写法　'+shown.style);
     log('将在这个文件夹里直接创建 '+Object.keys(files).length+' 个文件，包括工作要求、文件清单、草稿提纲和进度记录。不会上传资料。');
     log('建好后先打开「第一次使用.md」。'+(demo?'这是单独的示例空间，含一份虚构纪要。':''));
     if(o.preview){log(Object.keys(files).join('\n'));log('仅预览，未写入。确认后保留相同参数，去掉 --preview，并确保带有 --yes。');return;}
@@ -114,16 +115,26 @@ async function main(){
     if(!o.yes&&!await yes('确认在上面的位置创建吗？输入 y 创建，直接回车取消。'))return log('已取消，未写入。要改设置，请重新运行原命令。');
     const {report:a}=await disk.create(r,files);
     k.assert(a.mode==='managed' && ['missing','conflict','changed','lost','skipped'].every(n=>!a[n].length),'写入后检查出现差异，请运行 doctor。');
-    log('已创建并复查。请打开「第一次使用.md」。把一份获准使用的材料放进 content/assets/。让 AI 打开这个空间，把材料路径和下面的话发给它。\n\n'+k.prompt(p));
+    log(demo&&o.handoff?'已创建并复查。请另开空白对话，直接打开虚构示例空间。':'已创建并复查。请打开「第一次使用.md」。把一份获准使用的材料放进 content/assets/。让 AI 打开这个空间，把材料路径和下面的话发给它。\n\n'+k.workPrompt(shown));
     log('\n核对后先预览进度记录，确认后保存到 memory/snapshot.md。另开对话，请 AI 读进度、核对原件，说出决定、疑问和下一步。AI 无法访问本机时，只提供获准分享的脱敏摘录。');
-    if(demo)log('\n演练材料位于 content/assets/练习纪要.md。运行 govern 选择这份原件，核对预览后确认登记。');
+    if(demo&&o.handoff)log('\n交接实测：用新对话打开这个空间，问 README 中的三道题。答案不要放进空间。');
+    if(demo&&!o.handoff)log('\n演练材料位于 content/assets/练习纪要.md。运行 govern 选择这份原件，核对预览后确认登记。');
     return;
   }
-  const {report:a,actual}=await disk.scan(r);
-  if(op==='doctor')return o.json?log(k.json(a)):show(a);
+  const {report:a,actual,handoff}=await disk.scan(r);
+  if(op==='doctor'){
+    const evidence=(o.evidence||[]).map(path=>{
+      k.assert(k.isEvidence(path),'请选择空间内的业务依据文件。');
+      return {path,sha256:actual[path]||null};
+    });
+    if(o.json)return log(k.json({...a,handoff,...(o.evidence?{evidence}:{})}));
+    show(a);log(k.handoffLines(handoff).map(safe).join('\n'));
+    if(evidence.length)log(k.json(evidence));
+    return;
+  }
   if(op==='prompt'){
     k.assert(a.mode==='managed'&&!a.conflict.includes(k.PROFILE)&&!a.missing.includes(k.PROFILE),'没有可信的个人设置，请先检查。');
-    return log(k.prompt(a.profile));
+    return log(k.workPrompt(a.profile));
   }
   const interactive=!Object.keys(o).length;
   const originals=a.mode==='managed' ? a.added.filter(n=>n.startsWith('content/assets/')) : [];

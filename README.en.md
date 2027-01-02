@@ -8,7 +8,7 @@ Use an AI with permission to read your folder. For chat-only tools, share only a
 
 ![Switch AI, don't start over](assets/poster.png)
 
-[Download the offline wizard](https://github.com/crowhyc/workspace-kit/releases/download/v0.3.0/index.html) · **[Download the toolkit ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.3.0/workspace-kit-v0.3.0.zip)**
+[Download the offline wizard](https://github.com/crowhyc/workspace-kit/releases/download/v0.4.0/index.html) · **[Download the toolkit ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.4.0/workspace-kit-v0.4.0.zip)**
 
 ## Create your workspace
 
@@ -29,6 +29,12 @@ Run `node cli.js doctor ../my-workspace` for a read-only check. To review change
 - A baseline for change governance: `doctor` checks differences read-only; `govern` previews, you confirm, then it writes — with backup.
 
 First creation generates 24 files with none of your business data prefilled.
+
+## New in v0.4.0
+
+The offline wizard can download a prepared fictional handoff sample. CLI equivalent: `node cli.js demo ../handoff-demo --handoff --preview`; after approval, replace `--preview` with `--yes`. Ask a fresh file-reading agent about the original decision, handling of unconfirmed items, and the latest next step. The Chinese README includes the answer card and a counterexample.
+
+New workspaces ask the agent to propose a progress update only when decisions or next steps change. Saving still requires confirmation. The read-only doctor and wizard compare evidence hashes recorded in the snapshot against current files, separately from governance registration. Missing or changed evidence requires human/AI review; matching hashes do not prove business correctness. Existing workspace templates remain intact. Use `node cli.js prompt <workspace>` for the updated closing guidance.
 
 ## The 10-minute test
 
