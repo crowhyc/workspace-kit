@@ -93,7 +93,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div>
 <button class="primary" id="download">确认并下载工作空间 ZIP</button>
 <p class="note">本页只在本机生成压缩包，不上传资料，也不会把文件写进已有工作空间。把内容交给 AI 前，请另行确认分享范围。</p>
-<div class="guide"><h3>怎么让下一个对话接上？</h3>
+<div class="guide"><h3>先试一次交接</h3>
+<button id="handoffDemo">下载已填好进度的虚构示例</button>
+<p class="hint">解压到独立位置。让新对话打开，问：通过了什么？未决事项如何处理？现在先做什么、暂时不做什么？请给出处。示例仅用于测试。</p><h3>怎么让下一个对话接上？</h3>
 <ol>
 <li>解压时碰到同名文件夹，就换个位置。打开有 <code>AGENTS.md</code> 的文件夹。</li>
 <li>把一份获准使用的材料放进 <code>content/assets/</code>。让 AI 打开这个空间，给它材料路径和上面那段话。</li>
@@ -102,7 +104,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </ol>
 <p class="hint">AI 读不到本机文件时，每次只提供获准分享的脱敏摘录和进度。它不能自己打开本机路径。</p></div>
 </div></div></div>
-<div id="audit" hidden><h1>看看哪些文件变了</h1>
+<div id="audit" hidden><h1>看看文件变化和交接缺项</h1>
 <p class="lead">选择放有 AGENTS.md 和 core 文件夹的那一层。文件夹改过名也可以。</p>
 <div class="panel"><h2>只检查，不改文件</h2>
 <p>只选你有权查看的文件夹。浏览器可能提示“上传文件夹”，本页只在本机比对浏览器提供的文件，不发送到网络。</p>
@@ -110,7 +112,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <div id="auditoutput" aria-live="polite">选好文件夹后，结果会显示在这里。</div>
 <p>没有可用的对照记录时，只能列出文件。“索引”就是文件清单。显示“未登记”时，原件仍在原处。新增材料登记后会同步更新所属分类的清单。</p>
 <p>要改动文件，请在完整工具包目录运行 <code>node cli.js govern "工作空间路径"</code>，把路径换成实际位置。先看预览，确认后才会备份并写入。</p></div></div>
-</main><footer class="flex"><span>Workspace Kit　0.3.0</span><span>离线向导　·　无需安装</span></footer>
+</main><footer class="flex"><span>Workspace Kit　0.4.0</span><span>离线向导　·　无需安装</span></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 /* CORE */

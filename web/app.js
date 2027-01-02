@@ -18,7 +18,7 @@
     $('prompt').className='';
     $('files').textContent='';$('filecount').textContent='查看文件清单';
     try{
-      const p=current();$('prompt').textContent=k.prompt(p);
+      const p=current();$('prompt').textContent=k.workPrompt(p);
       k.generate(p).then(files=>{
         if(i!==rev)return;
         $('filecount').textContent='查看全部 '+Object.keys(files).length+' 个文件';
@@ -64,7 +64,7 @@
   }
   $('copy').onclick=async()=>{
     try {
-      const t=k.prompt(current());
+      const t=k.workPrompt(current());
       try {await navigator.clipboard.writeText(t);message('已复制。等工作空间解压后，再把这段话和材料路径发给 AI。');}
       catch{
         const range=document.createRange();range.selectNodeContents($('prompt'));
@@ -86,6 +86,16 @@
       explainError(Error('没能生成下载文件。请保留本页，核对填写内容和浏览器的下载权限后再试。'+err.message));
     }finally{$('download').disabled=false;}
   };
+  $('handoffDemo').onclick=async()=>{
+    $('handoffDemo').disabled=true;
+    try{
+      const url=URL.createObjectURL(packWorkspace(await k.handoffDemo())),a=document.createElement('a');
+      a.href=url;a.download='workspace-kit-handoff-demo.zip';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      message('解压到独立空位置，让新对话读示例空间。按 README 三题核对。');
+    }catch(err){message('未能下载示例：'+err.message,true);}
+    finally{$('handoffDemo').disabled=false;}
+  };
   $('folder').onchange=async ev=>{
     const i=++serial, out=$('auditoutput'),files=Array.from(ev.target.files);
     if(!files.length){out.textContent='没读到文件。请重新选择解压后放有 AGENTS.md 的文件夹。';return;}
@@ -93,15 +103,17 @@
     try {
       k.assert(files.length<=10000,'文件太多，请只选择工作空间根目录。');
       const m=Object.create(null),skipped=[];
-      let total=0,base='';
+      let total=0,base='',snapshot;
       for (const f of files) {
         if(i!==serial)return;
         const n=f.webkitRelativePath.split('/').slice(1).join('/');
         if(n.startsWith('workspace-backups/') || ['.DS_Store','Thumbs.db','desktop.ini'].includes(f.name))continue;
         if(!k.safeName(n)||f.size>32*1024*1024||total+f.size>256*1024*1024){skipped.push(n);continue;}
         total+=f.size;
-        m[n]=await k.digest(await f.arrayBuffer());
-        if(n===k.BASE)base=await f.text();
+        const bytes=await f.arrayBuffer();
+        m[n]=await k.digest(bytes);
+        if(n===k.BASE)base=new TextDecoder().decode(bytes);
+        if(n===k.SNAP)snapshot=new TextDecoder().decode(bytes);
       }
       const a=await k.audit(m,base,skipped);
       if(i!==serial)return;
@@ -109,7 +121,7 @@
         ['任务　'+a.profile.task,...Object.entries(k.labels).map(([q,t])=>{
           const paths=k.visiblePaths(a,q);
           return t+'　'+paths.length+(paths.length?'\n'+paths.join('\n'):'');
-        })].join('\n\n');
+        }),...k.handoffLines(k.handoff(m,snapshot,a))].join('\n\n');
     }catch(err){if(i===serial)out.textContent='检查没完成。请确认选中了一个工作空间。'+err.message;}
     finally{ev.target.value='';}
   };
