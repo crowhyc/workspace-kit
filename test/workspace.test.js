@@ -116,7 +116,7 @@ test('offline page event wiring: change scenes, export first task and inspect fi
   function element(){return {children:[],dataset:{},setAttribute(){},appendChild(x){this.children.push(x);},remove(){},click(){downloaded=this.download;}};}
   const document={getElementById(id){if(!els.has(id))els.set(id,element());return els.get(id);},createElement:element,body:element()};
   const $=document.getElementById;
-  const context={Blob,crypto:require('node:crypto').webcrypto,TextEncoder,document,navigator:{clipboard:{async writeText(x){clipboard=x;}}},setTimeout(){},clearTimeout(){},URL:{createObjectURL(b){blob=b;return 'blob:local';},revokeObjectURL(){}}};
+  const context={Blob,crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder,document,navigator:{clipboard:{async writeText(x){clipboard=x;}}},setTimeout(){},clearTimeout(){},URL:{createObjectURL(b){blob=b;return 'blob:local';},revokeObjectURL(){}}};
   vm.runInNewContext(script,context);
   assert.equal($('choices').children[0].dataset.id,'general');
   await $('download').onclick();assert.equal(downloaded,'my-workspace-general.zip');
@@ -134,6 +134,14 @@ test('offline page event wiring: change scenes, export first task and inspect fi
   await $('folder').onchange({target:{files:Object.entries(files).map(([n,v])=>({name:path.basename(n),size:Buffer.byteLength(v),webkitRelativePath:'root/'+n,arrayBuffer:async()=>Buffer.from(v),text:async()=>v}))}});
   assert.equal($('auditoutput').textContent.split('原件.txt').length,2);
   assert.match($('auditoutput').textContent,/未登记　1/);
+  await $('handoffDemo').onclick();
+  assert.equal(downloaded,'workspace-kit-handoff-demo.zip');
+  const demo=await k.handoffDemo();
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()),Buffer.from(await pack(demo).arrayBuffer()));
+  demo['content/assets/评审记录.md']='撤销决定';
+  await $('folder').onchange({target:{files:Object.entries(demo).map(([n,v])=>({name:path.basename(n),size:Buffer.byteLength(v),webkitRelativePath:'root/'+n,arrayBuffer:async()=>Buffer.from(v),text:async()=>v}))}});
+  assert.match($('auditoutput').textContent,/依据自确认后已变化/);
+
 });
 test('both guided and unattended init default to the general workspace', t=>{
   for(const options of [[],['--yes']]){
@@ -146,7 +154,7 @@ test('both guided and unattended init default to the general workspace', t=>{
     assert.equal(JSON.parse(run(['doctor',r,'--json']).stdout).mode,'managed');
   }
 });
-for(const schema of ['workspace-kit/1','workspace-kit/2'])test('preserve templates for '+schema,async t=>{
+for(const schema of ['workspace-kit/1','workspace-kit/2','workspace-kit/3'])test('preserve templates for '+schema,async t=>{
   const r=temp(t),p=k.profile('meeting'),files=await k.generate(p);
   const tracked=k.decode(files[k.BASE]).tracked;
   Object.assign(files,k.system(p,tracked,schema));
@@ -231,4 +239,55 @@ test('group selection excludes rule restoration, progress edits and unrelated fi
   assert.deepEqual(a.conflict,['core/SPEC.md']);
   assert.deepEqual(a.changed,['memory/snapshot.md']);
   assert.deepEqual(a.added,['communications/讨论.md']);
+});
+
+test('prepared demo is checkable and governance cannot hide changed evidence',async t=>{
+  const r=temp(t);
+  assert.equal(run(['demo',r,'--handoff','--preview']).status,0);
+  assert.ok(!fs.existsSync(r));
+  const result=run(['demo',r,'--handoff','--yes']);
+  assert.equal(result.status,0,result.stderr);
+  const source='content/assets/评审记录.md';
+  const start=JSON.parse(run(['doctor',r,'--json','--evidence',source]).stdout);
+  assert.equal(start.handoff.status,'checkable');
+  assert.equal(start.evidence[0].sha256,await k.digest(fs.readFileSync(path.join(r,source))));
+  assert.match(txt(r,k.SNAP),/暂不写排期/);
+  assert.doesNotMatch(txt(r,source),/暂不写排期/);
+  fs.writeFileSync(path.join(r,source),'决定撤销');
+  const choice={accept:[source]};
+  const plan=await disk.plan(r,choice);
+  await disk.apply(r,choice,plan.key);
+  const after=JSON.parse(run(['doctor',r,'--json']).stdout);
+  assert.deepEqual(after.changed,[]);
+  assert.equal(after.handoff.status,'review');
+  assert.equal(after.handoff.sources[0].status,'changed');
+  assert.match(txt(r,k.SNAP),/仅通过当前页/);
+  fs.unlinkSync(path.join(r,source));
+  assert.equal(JSON.parse(run(['doctor',r,'--json']).stdout).handoff.sources[0].status,'missing');
+});
+test('fresh, legacy, absent actions, unsafe references and changed files have distinct results',async t=>{
+  const r=await init(t);
+  const check=()=>JSON.parse(run(['doctor',r,'--json']).stdout).handoff;
+  assert.equal(check().status,'new');
+  const pathName='content/assets/材料.md';
+  fs.writeFileSync(path.join(r,pathName),'内容');
+  const snap=path.join(r,k.SNAP);
+  fs.writeFileSync(snap,'# 旧进度\n旧记录。');
+  assert.equal(check().status,'review');
+  fs.writeFileSync(snap,'- 依据: `'+pathName+'`\n## 下一步\n确认');
+  assert.equal(check().sources[0].status,'unverified');
+  fs.writeFileSync(snap,'- 依据: `../secrets.md`\n## 下一步\n待定');
+  const h=check();
+  assert.equal(h.status,'review');
+  assert.equal(h.sources.length,0);
+  assert.match(h.issues.join('\n'),/明确的下一步/);
+  const old=(await disk.scan(r)).actual;
+  check();
+  assert.deepEqual((await disk.scan(r)).actual,old);
+});
+test('closing guidance is event-driven and never authorizes writes',async t=>{
+ const r=await init(t);
+ assert.match(txt(r,'AGENTS.md'),/拒绝或无变化时不写/);
+ assert.match(txt(r,'core/memory-policy.md'),/明确同意才保存/);
+ assert.match(run(['prompt',r]).stdout,/无变化或未获同意不写/);
 });
