@@ -4,27 +4,22 @@
 
 Keep your rules, materials, and progress in one local folder. Change the conversation or change the AI — whoever opens the folder can see what was decided last time and what is still open.
 
-Not tied to any AI: ChatGPT, Codex, Claude Code, and Cursor can all open the same directory and take over. Local and offline; your files are not uploaded. Every change is previewed first and written only after you confirm.
+Use an AI with permission to read your folder. For chat-only tools, share only approved, redacted excerpts. The toolkit runs offline and uploads nothing. Preview changes before confirming a write.
 
 ![Switch AI, don't start over](assets/poster.png)
 
-**[Download the toolkit ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.2.0/workspace-kit-v0.2.0.zip)**
+[Download the offline wizard](https://github.com/crowhyc/workspace-kit/releases/download/v0.3.0/index.html) · **[Download the toolkit ZIP](https://github.com/crowhyc/workspace-kit/releases/download/v0.3.0/workspace-kit-v0.3.0.zip)**
 
 ## Create your workspace
 
-1. **Open the tool.** Unzip the toolkit and double-click `index.html`. The offline wizard needs no install, calls no model, and uploads nothing. (Wizard UI is currently in Chinese; the CLI below works in any language.)
+1. **Open the tool.** If you downloaded the full ZIP, unzip it first. Double-click `index.html`. The offline wizard needs no install, calls no model, and uploads nothing. The wizard and terminal prompts are in Chinese.
 2. **Pick a purpose.** When in doubt, keep the general workspace.
 3. **Review the preview.** Confirm the task, criteria, and writing style, then download your workspace ZIP.
 4. **Open your workspace.** Unzip it somewhere empty, outside the toolkit folder. Start from `my-workspace/第一次使用.md` (getting-started guide). From then on, open this folder to work.
 
-Or use the CLI (Node.js 18+, no dependencies):
+With Node.js 18 or newer, run `node cli.js init ../my-workspace`. Enter a task or press Enter for the default. Review the location and settings. Type `y` to create the folder or press Enter to cancel.
 
-```
-node cli.js init ../my-workspace --preview
-node cli.js init ../my-workspace --yes
-node cli.js doctor ../my-workspace
-node cli.js govern ../my-workspace
-```
+Run `node cli.js doctor ../my-workspace` for a read-only check. To review changes and register files, run `node cli.js govern ../my-workspace` directly. For multiple new originals, enter numbers like `1,3`, type `全部` for all listed originals, or press Enter to skip. Review and confirm to back up, write and recheck. Rule changes and edits require separate selection.
 
 ## What you get
 
@@ -39,8 +34,8 @@ First creation generates 24 files with none of your business data prefilled.
 
 1. Put a short record you are allowed to use into `content/assets/`.
 2. Ask a file-reading AI to open the workspace from `AGENTS.md`, separate what is decided / undecided / next step with sources, and show you the progress text before writing.
-3. Confirm, save the progress to `memory/snapshot.md`.
-4. Open a blank conversation (or a different AI), point it at the same folder, and ask: what was decided, what is still open, who does what next? It should answer from the files, with paths.
+3. Add a decision missing from the original, such as “draft acceptance criteria first and leave scheduling for later.” Review the progress entry and confirm before saving it to `memory/snapshot.md`.
+4. Open a blank conversation (or a different AI), point it at the same folder, and ask: what was decided, what is still open, who does what next? Ask about the later decision too. It should cite the original and the progress file separately.
 
 ## FAQ
 
