@@ -106,7 +106,10 @@
       const a=await k.audit(m,base,skipped);
       if(i!==serial)return;
       out.textContent=a.mode==='inventory'?[a.note,'已看到 '+a.files.length+' 个文件，跳过 '+skipped.length+' 项。',...a.files].join('\n'):
-        ['任务　'+a.profile.task,...Object.entries(k.labels).map(([q,t])=>t+'　'+a[q].length+(a[q].length?'\n'+a[q].join('\n'):''))].join('\n\n');
+        ['任务　'+a.profile.task,...Object.entries(k.labels).map(([q,t])=>{
+          const paths=k.visiblePaths(a,q);
+          return t+'　'+paths.length+(paths.length?'\n'+paths.join('\n'):'');
+        })].join('\n\n');
     }catch(err){if(i===serial)out.textContent='检查没完成。请确认选中了一个工作空间。'+err.message;}
     finally{ev.target.value='';}
   };

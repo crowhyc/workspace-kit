@@ -61,7 +61,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <fieldset><legend><span class="no">01</span>想先做哪类工作？</legend>
 <p class="hint">拿不准就用「通用空间」。不同选项会换一套工作要求和草稿提纲，文件夹结构都一样。下载前可以换，同一页切回来还能看到刚填的内容。刷新后会清空。</p>
 <div id="choices" class="choices"></div></fieldset>
-<section><label for="task"><span class="no">02</span><span id="taskLabel">你常让 AI 帮忙做哪件事？</span></label>
+<section><label for="task"><span class="no">02</span><span id="taskLabel">你想先让 AI 帮你做哪件事？</span></label>
 <p class="hint" id="taskUse"></p>
 <textarea id="task" rows="2" maxlength="400" aria-describedby="taskUse taskExample" placeholder="给谁，整理什么，最后要看到什么"></textarea>
 <p class="example" id="taskExample"></p></section>
@@ -97,8 +97,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <ol>
 <li>解压时碰到同名文件夹，就换个位置。打开有 <code>AGENTS.md</code> 的文件夹。</li>
 <li>把一份获准使用的材料放进 <code>content/assets/</code>。让 AI 打开这个空间，给它材料路径和上面那段话。</li>
-<li>核对草稿，再请 AI 预览要记下的决定、出处和下一步。确认后保存到 <code>memory/snapshot.md</code>，也可以自己保存。</li>
-<li>另开对话，打开同一目录。问「读 AGENTS.md 和上次进度，核对原件。定了什么？还有什么没定？下一步做什么？先别改文件。」</li>
+<li>核对草稿，补一条原件里没有的新决定。请 AI 预览要记下的决定、出处和下一步。确认后保存到 <code>memory/snapshot.md</code>，也可以自己保存。</li>
+<li>另开对话，打开同一目录。问「读 AGENTS.md 和上次进度，核对原件。原件里定了什么？后来补了什么决定？下一步做什么？分别给出出处。先别改文件。」</li>
 </ol>
 <p class="hint">AI 读不到本机文件时，每次只提供获准分享的脱敏摘录和进度。它不能自己打开本机路径。</p></div>
 </div></div></div>
@@ -108,9 +108,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <p>只选你有权查看的文件夹。浏览器可能提示“上传文件夹”，本页只在本机比对浏览器提供的文件，不发送到网络。</p>
 <input type="file" id="folder" webkitdirectory multiple aria-label="选择要检查的工作空间">
 <div id="auditoutput" aria-live="polite">选好文件夹后，结果会显示在这里。</div>
-<p>没有可用的对照记录时，只能列出文件。“索引”就是文件清单。显示“未登记”时，原件仍在原处。一个文件可能同时出现在几类提醒里。</p>
+<p>没有可用的对照记录时，只能列出文件。“索引”就是文件清单。显示“未登记”时，原件仍在原处。新增材料登记后会同步更新所属分类的清单。</p>
 <p>要改动文件，请在完整工具包目录运行 <code>node cli.js govern "工作空间路径"</code>，把路径换成实际位置。先看预览，确认后才会备份并写入。</p></div></div>
-</main><footer class="flex"><span>Workspace Kit　0.2.0</span><span>离线向导　·　无需安装</span></footer>
+</main><footer class="flex"><span>Workspace Kit　0.3.0</span><span>离线向导　·　无需安装</span></footer>
 <div id="toast" role="status" hidden></div>
 <script>
 /* CORE */
