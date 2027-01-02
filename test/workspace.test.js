@@ -31,14 +31,15 @@ for (const id of Object.keys(k.scenes)) test('scenario '+id,async t=>{
   assert.ok(txt(r,'第一次使用.md').includes(p.task));
   assert.equal(txt(r,'content/deliverables/draft/工作底稿.md').includes(k.scenes[id].outline[0]),true);
 });
-test('only three setup questions, then confirmation', t=>{
+test('one task then confirmation, with scene and source overrides', t=>{
   const root=temp(t);
-  const res=run(['init',root],'3\n给研发整理本周结论\n以签字记录为准\ny\n');
+  const res=run(['init',root,'--scene','product','--source','以签字记录为准'],'给研发整理本周结论\ny\n');
   assert.equal(res.status,0,res.stderr);assert.equal(JSON.parse(txt(root,k.PROFILE)).scene,'product');
   assert.match(run(['prompt',root]).stdout,/以签字记录为准/);
+  assert.equal(JSON.parse(txt(root,k.PROFILE)).task,'给研发整理本周结论');
 });
 test('cancel and preview have no side effects',t=>{
-  const r=temp(t);assert.equal(run(['init',r],'\n\n\nn\n').status,0);
+  const r=temp(t);assert.equal(run(['init',r],'\nn\n').status,0);
   assert.equal(run(['init',r,'--preview']).status,0);
   assert.ok(!fs.existsSync(r));
 });
@@ -129,11 +130,15 @@ test('offline page event wiring: change scenes, export first task and inspect fi
   $('auditTab').onclick();assert.equal($('make').hidden,true);
   await $('folder').onchange({target:{files:Object.entries(files).map(([n,v])=>({name:path.basename(n),size:Buffer.byteLength(v),webkitRelativePath:'root/'+n,arrayBuffer:async()=>Buffer.from(v),text:async()=>v}))}});
   assert.match($('auditoutput').textContent,/缺少标准文件　0/);assert.match($('auditoutput').textContent,/规则或索引有差异　0/);
+  files['content/assets/原件.txt']='记录';
+  await $('folder').onchange({target:{files:Object.entries(files).map(([n,v])=>({name:path.basename(n),size:Buffer.byteLength(v),webkitRelativePath:'root/'+n,arrayBuffer:async()=>Buffer.from(v),text:async()=>v}))}});
+  assert.equal($('auditoutput').textContent.split('原件.txt').length,2);
+  assert.match($('auditoutput').textContent,/未登记　1/);
 });
 test('both guided and unattended init default to the general workspace', t=>{
   for(const options of [[],['--yes']]){
     const r=temp(t);
-    const res=run(['init',r,...options],'\n\n\ny\n');
+    const res=run(['init',r,...options],'\ny\n');
     assert.equal(res.status,0,res.stderr);
     const p=JSON.parse(txt(r,k.PROFILE));
     assert.deepEqual(p,k.profile('general'));
@@ -141,9 +146,9 @@ test('both guided and unattended init default to the general workspace', t=>{
     assert.equal(JSON.parse(run(['doctor',r,'--json']).stdout).mode,'managed');
   }
 });
-test('previous baselines can still be managed without silently upgrading templates',async t=>{
+for(const schema of ['workspace-kit/1','workspace-kit/2'])test('preserve templates for '+schema,async t=>{
   const r=temp(t),p=k.profile('meeting'),files=await k.generate(p);
-  const schema='workspace-kit/1',tracked=k.decode(files[k.BASE]).tracked;
+  const tracked=k.decode(files[k.BASE]).tracked;
   Object.assign(files,k.system(p,tracked,schema));
   files[k.BASE]=k.baseline(p,tracked,schema);
   const a=(await disk.create(r,files)).report;
@@ -153,4 +158,77 @@ test('previous baselines can still be managed without silently upgrading templat
   const result=await disk.apply(r,action,plan.key);
   assert.deepEqual(result.report.conflict,[]);
   assert.equal(JSON.parse(txt(r,k.BASE)).schema,schema);
+});
+
+test('a supplied task only needs confirmation and daily work has a short entry',t=>{
+  const r=temp(t);
+  const res=run(['init',r,'--task','整理评审记录'],'y\n');
+  assert.equal(res.status,0,res.stderr);
+  assert.equal(JSON.parse(txt(r,k.PROFILE)).task,'整理评审记录');
+  assert.match(txt(r,'AGENTS.md'),/直接读 core\/profile.json、memory\/snapshot.md/);
+  assert.match(txt(r,'第一次使用.md'),/原件里没有的新决定/);
+  assert.doesNotMatch(txt(r,'AGENTS.md'),/Star|github\.com/i);
+  assert.equal(run(['govern',r]).status,0);
+  assert.match(run(['govern',r]).stdout,/未发现差异/);
+});
+function addOriginals(root,count=3){
+  return Array.from({length:count},(_,i)=>{
+    const n='content/assets/材料'+String(i+1).padStart(2,'0')+'.md';
+    fs.writeFileSync(path.join(root,n),'原文 '+n);
+    return n;
+  });
+}
+test('20 originals, one group selection, one confirmation, two backed-up files',async t=>{
+  const r=await init(t),docs=addOriginals(r,20);
+  const idx='content/assets/INDEX.md',before=[txt(r,idx),txt(r,k.BASE)];
+  const report=JSON.parse(run(['doctor',r,'--json']).stdout);
+  assert.deepEqual(report.added,docs);
+  assert.deepEqual(report.unindexed,docs);
+  const displayed=run(['doctor',r]).stdout;
+  assert.equal(displayed.split(docs[0]).length,2);
+  const res=run(['govern',r],'全部\ny\n');
+  assert.equal(res.status,0,res.stderr);
+  assert.match(res.stdout,/预览　登记上面全部 20 份原件/);
+  assert.equal(res.stdout.match(/\[y\/N\]/g).length,1);
+  assert.match(res.stdout,/已写入 2 个文件/);
+  for(const n of docs){
+    assert.equal(txt(r,n),'原文 '+n);
+    assert.ok(txt(r,idx).includes(n));
+  }
+  const backups=path.join(r,'workspace-backups');
+  const folder=path.join(backups,fs.readdirSync(backups)[0]);
+  assert.deepEqual([txt(folder,idx),txt(folder,k.BASE)],before);
+  assert.deepEqual((await disk.scan(r)).report.added,[]);
+});
+test('partial selection de-duplicates numbers and keeps skipped originals',async t=>{
+  const r=await init(t),[a,b,c]=addOriginals(r);
+  const res=run(['govern',r],'1，3,1\ny\n');
+  assert.equal(res.status,0,res.stderr);
+  assert.match(res.stdout,/第 1、3 项/);
+  assert.deepEqual((await disk.scan(r)).report.added,[b]);
+  for(const n of [a,c])assert.ok(txt(r,'content/assets/INDEX.md').includes(n));
+});
+test('invalid, empty, cancelled and interrupted selections never write',async t=>{
+  const r=await init(t);addOriginals(r);
+  const before=(await disk.scan(r)).actual;
+  for(const input of ['0\ny\n','4\ny\n','1,,3\ny\n','1.2\ny\n','y\ny\n','全部\n','\n','全部\n\n','1,2\nn\n']){
+    const res=run(['govern',r],input);
+    if(!['\n','全部\n\n','1,2\nn\n'].includes(input))assert.notEqual(res.status,0);
+    assert.deepEqual((await disk.scan(r)).actual,before);
+    assert.ok(!fs.existsSync(path.join(r,'workspace-backups')));
+  }
+});
+test('group selection excludes rule restoration, progress edits and unrelated files',async t=>{
+  const r=await init(t);addOriginals(r);
+  fs.writeFileSync(path.join(r,'memory/snapshot.md'),'新的决定');
+  fs.writeFileSync(path.join(r,'communications/讨论.md'),'会议记录');
+  fs.writeFileSync(path.join(r,'core/SPEC.md'),'临时要求');
+  fs.unlinkSync(path.join(r,'core/governance.md'));
+  const res=run(['govern',r],'全部\n\n\n\n\ny\n');
+  assert.equal(res.status,0,res.stderr);
+  const a=(await disk.scan(r)).report;
+  assert.deepEqual(a.missing,['core/governance.md']);
+  assert.deepEqual(a.conflict,['core/SPEC.md']);
+  assert.deepEqual(a.changed,['memory/snapshot.md']);
+  assert.deepEqual(a.added,['communications/讨论.md']);
 });
